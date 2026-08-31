@@ -1,7 +1,3 @@
-# ai.py
-# سازگار با image_processor.py
-# generate_background + PROMPTS
-
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 import numpy as np
 import random
