@@ -1,0 +1,17 @@
+Flask
+Werkzeug
+Pillow
+numpy
+opencv-python
+
+torch
+torchvision
+
+diffusers
+transformers
+accelerate
+safetensors
+huggingface_hub
+
+rembg[cpu]
+onnxruntime

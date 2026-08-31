@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پردازش تصویر محصول و ساخت تبلیغ</title>
+<style>
+  body { font-family: Tahoma, Arial, sans-serif; background:#f5f5f7; margin:0; padding:40px 20px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { text-align:center; color:#222; }
+  .upload-box { background:#fff; border-radius:12px; padding:30px; box-shadow:0 2px 10px rgba(0,0,0,.08); text-align:center; }
+  input[type=file] { margin: 20px 0; }
+  button { background:#5b3cc4; color:#fff; border:none; padding:12px 28px; border-radius:8px; font-size:16px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:not-allowed; }
+  #status { margin-top:16px; color:#555; min-height: 20px; }
+  .gallery { display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; margin-top:30px; }
+  .gallery img { width:100%; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); display:block; }
+  video { width:100%; margin-top:20px; border-radius:10px; display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🖼️ پردازش تصویر محصول و ساخت تبلیغ</h1>
+  <div class="upload-box">
+    <form id="uploadForm">
+      <input type="file" id="fileInput" accept="image/*" required>
+      <br>
+      <button type="submit" id="submitBtn">آپلود و پردازش</button>
+    </form>
+    <div id="status"></div>
+  </div>
+
+  <div class="gallery" id="gallery"></div>
+  <video id="videoPlayer" controls></video>
+</div>
+
+<script>
+const form = document.getElementById('uploadForm');
+const status = document.getElementById('status');
+const gallery = document.getElementById('gallery');
+const submitBtn = document.getElementById('submitBtn');
+const videoPlayer = document.getElementById('videoPlayer');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fileInput = document.getElementById('fileInput');
+  if (!fileInput.files.length) return;
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+  submitBtn.disabled = true;
+  status.textContent = 'در حال پردازش... (ممکن است چند ثانیه تا یک دقیقه طول بکشد)';
+  gallery.innerHTML = '';
+  videoPlayer.style.display = 'none';
+
+  try {
+    const res = await fetch('/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      status.textContent = 'خطا: ' + (data.error || 'مشکلی پیش آمد');
+      return;
+    }
+
+    status.textContent = 'انجام شد ✅';
+    (data.images || []).forEach(url => {
+      const img = document.createElement('img');
+      img.src = url;
+      gallery.appendChild(img);
+    });
+
+    if (data.video) {
+      videoPlayer.src = data.video;
+      videoPlayer.style.display = 'block';
+    } else if (data.video_error) {
+      status.textContent += ' — ' + data.video_error;
+    }
+  } catch (err) {
+    status.textContent = 'خطای شبکه: ' + err.message;
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
